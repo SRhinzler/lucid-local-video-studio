@@ -65,9 +65,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build Windows installer
+        shell: pwsh
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npm run dist:win -- --config.win.signAndEditExecutable=true
+        run: |
+          npm run dist:win -- --config.win.signAndEditExecutable=true 2>&1 | Tee-Object -FilePath win-build.log
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host '--- last 60 log lines ---'
+            Get-Content win-build.log -Tail 60
+            exit 1
+          }
+      - name: Save build log when the Windows build fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ env.RELEASE_TAG }}" win-build.log --clobber
       - name: Attach Windows installer
         env:
           GH_TOKEN: ${{ github.token }}
