@@ -12,7 +12,7 @@
     "build": "node scripts/make-icons.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "electron:start": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win nsis --x64",
+    "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
     "cap:sync": "npm run build && cap sync android",
     "dist:apk": "npm run cap:sync && cd android && ./gradlew assembleRelease"
   },
