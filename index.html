@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Lucid — Local video studio</title>
+    <meta
+      name="description"
+      content="Lucid turns a sentence into a short animated film with a built-in generative engine. No cloud, no API keys, no uploads. Installable on Android and Windows."
+    />
+    <meta name="theme-color" content="#07070a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lucid" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  </head>
+  <body>
+    <!-- Icon sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+      <symbol id="i-sparkles" viewBox="0 0 24 24">
+        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+        <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M8 5.3v13.4L19 12 8 5.3z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none" />
+        <rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24">
+        <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" />
+        <path d="M15.5 9a4.2 4.2 0 010 6" />
+        <path d="M18 6.5a8 8 0 010 11" />
+      </symbol>
+      <symbol id="i-volume-off" viewBox="0 0 24 24">
+        <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" />
+        <path d="M16 9.5l5 5M21 9.5l-5 5" />
+      </symbol>
+      <symbol id="i-loop" viewBox="0 0 24 24">
+        <path d="M17 2.5l4 4-4 4" />
+        <path d="M3 11.5v-1a4 4 0 014-4h14" />
+        <path d="M7 21.5l-4-4 4-4" />
+        <path d="M21 12.5v1a4 4 0 01-4 4H3" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12" />
+        <path d="M7 10l5 5 5-5" />
+        <path d="M5 21h14" />
+      </symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+        <circle cx="8.3" cy="8.3" r="1.1" fill="currentColor" stroke="none" />
+        <circle cx="15.7" cy="8.3" r="1.1" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
+        <circle cx="8.3" cy="15.7" r="1.1" fill="currentColor" stroke="none" />
+        <circle cx="15.7" cy="15.7" r="1.1" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17L17 7" /><path d="M8 7h9v9" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" />
+        <path d="M9 12l2.2 2.2L15 10.5" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5" />
+        <circle cx="12" cy="7.6" r="0.9" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="3" />
+        <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
+      </symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24">
+        <rect x="6" y="6" width="12" height="12" rx="2" />
+        <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
+        <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+      </symbol>
+      <symbol id="i-install" viewBox="0 0 24 24">
+        <path d="M12 3v11" />
+        <path d="M8 10l4 4 4-4" />
+        <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+        <path d="M11 18.5h2" />
+      </symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </symbol>
+    </svg>
+
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Lucid home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="40" height="40">
+              <defs>
+                <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffc26b" />
+                  <stop offset="0.45" stop-color="#ff5d73" />
+                  <stop offset="1" stop-color="#9b6cff" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="44" height="44" rx="14" fill="url(#brandGrad)" />
+              <rect x="2.5" y="2.5" width="43" height="43" rx="13.5" fill="none" stroke="rgba(255,255,255,.28)" />
+              <circle cx="24" cy="25" r="12.5" fill="rgba(9,8,14,.84)" />
+              <path d="M21 17.6L31.5 25 21 32.4V17.6Z" fill="url(#brandGrad)" />
+              <circle cx="36.5" cy="12" r="2" fill="#fff8ef" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Lucid</span>
+            <span class="brand-sub">Local video studio</span>
+          </span>
+        </a>
+        <div class="topbar-right">
+          <span class="chip chip-offline" id="offlineChip" title="Lucid runs fully on this device">
+            <span class="status-dot"></span>
+            <span id="offlineLabel">100% on-device</span>
+          </span>
+          <button class="btn btn-ghost btn-small" id="installBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-install"></use></svg>
+            <span>Install app</span>
+          </button>
+          <button class="btn btn-icon" id="aboutBtn" type="button" aria-label="About Lucid">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- CREATE -->
+        <section class="panel create-panel" aria-labelledby="createTitle">
+          <div class="panel-scroll">
+            <div class="intro">
+              <p class="eyebrow"><span class="eyebrow-num">01</span> Prompt</p>
+              <h1 id="createTitle">Describe a world.<br /><em>Watch it move.</em></h1>
+              <p class="lede">A built-in generative engine turns your words into a short film. No cloud, no API keys, no waiting.</p>
+            </div>
+
+            <div class="prompt-box">
+              <label class="sr-only" for="promptInput">Describe your video</label>
+              <textarea
+                id="promptInput"
+                maxlength="240"
+                rows="3"
+                spellcheck="true"
+                placeholder="A lighthouse on a stormy sea at dusk..."
+              ></textarea>
+              <div class="prompt-tools">
+                <span class="char-count"><span id="charCount">0</span>/240</span>
+                <button class="text-btn" id="surpriseBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-dice"></use></svg>
+                  Surprise me
+                </button>
+              </div>
+            </div>
+            <div class="suggestions" id="suggestions" aria-label="Prompt ideas"></div>
+
+            <div class="divider"></div>
+
+            <p class="eyebrow"><span class="eyebrow-num">02</span> Look</p>
+            <div class="style-grid" id="styleGrid" role="radiogroup" aria-label="Visual style"></div>
+
+            <div class="divider"></div>
+
+            <p class="eyebrow"><span class="eyebrow-num">03</span> Format</p>
+
+            <div class="field">
+              <div class="field-head"><span class="field-label">Frame</span></div>
+              <div class="segmented" id="aspectGroup" role="radiogroup" aria-label="Aspect ratio"></div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label class="field-label" for="durationInput">Length</label>
+                <output class="length-value" id="durationValue" for="durationInput">6 sec</output>
+              </div>
+              <input type="range" id="durationInput" min="3" max="12" step="1" value="6" aria-label="Video length in seconds" />
+              <div class="range-labels"><span>3s</span><span>6s</span><span>9s</span><span>12s</span></div>
+            </div>
+
+            <div class="field-row">
+              <div class="switch-field">
+                <div>
+                  <span class="field-label">Soundtrack</span>
+                  <span class="field-hint">Synthesised locally</span>
+                </div>
+                <button class="switch" id="soundToggle" type="button" role="switch" aria-checked="true" aria-label="Soundtrack">
+                  <span></span>
+                </button>
+              </div>
+              <div class="seed-field">
+                <span class="field-label">Seed</span>
+                <button class="seed-btn" id="seedBtn" type="button" title="Use a new seed for a new variation">
+                  <span id="seedValue">4127</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-dice"></use></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="generate-dock">
+              <button class="btn btn-generate" id="generateBtn" type="button">
+                <span class="gen-shine" aria-hidden="true"></span>
+                <span class="gen-content">
+                  <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+                  <span id="generateLabel">Generate video</span>
+                  <svg class="icon arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </span>
+              </button>
+              <p class="fineprint">
+                <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+                Runs entirely in your browser. Nothing is uploaded.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE -->
+        <section class="stage-column" aria-label="Preview stage">
+          <div class="stage-card" id="stageCard">
+            <div class="stage-head">
+              <div class="stage-head-left">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span class="stage-title">Stage</span>
+                <span class="stage-meta" id="stageMeta">1280 × 720 · 30 fps</span>
+              </div>
+              <span class="stage-badge" id="stageBadge">Ready</span>
+            </div>
+
+            <div class="stage-body">
+              <div class="canvas-shell" id="canvasShell" data-aspect="landscape">
+                <canvas id="previewCanvas" width="1280" height="720" aria-label="Generated video preview"></canvas>
+
+                <div class="poster-play" id="posterPlay">
+                  <button class="play-big" id="bigPlayBtn" type="button" aria-label="Play preview">
+                    <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+                  </button>
+                  <span class="poster-hint">Play preview</span>
+                </div>
+
+                <div class="export-overlay" id="exportOverlay" hidden>
+                  <div class="export-box">
+                    <div class="export-spinner" aria-hidden="true"></div>
+                    <p class="export-overlay-title">Rendering your film</p>
+                    <p class="export-overlay-sub" id="exportOverlaySub">Keep this tab open · 0%</p>
+                    <div class="progress"><span id="exportProgressBar"></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="transport">
+              <button class="transport-play" id="playBtn" type="button" aria-label="Play">
+                <svg class="icon" aria-hidden="true"><use id="playIconUse" href="#i-play"></use></svg>
+              </button>
+              <div class="transport-main">
+                <div class="timeline-row">
+                  <span class="time" id="timeCurrent">0:00</span>
+                  <input type="range" id="timeline" min="0" max="6" step="0.01" value="0" aria-label="Seek through the film" />
+                  <span class="time" id="timeTotal">0:06</span>
+                </div>
+                <div class="scene-markers" id="sceneMarkers" aria-hidden="true"></div>
+              </div>
+              <div class="transport-actions">
+                <button class="icon-btn is-active" id="loopBtn" type="button" aria-label="Loop preview" aria-pressed="true" title="Loop preview">
+                  <svg class="icon" aria-hidden="true"><use href="#i-loop"></use></svg>
+                </button>
+                <button class="icon-btn" id="muteBtn" type="button" aria-label="Mute soundtrack" aria-pressed="false" title="Mute soundtrack">
+                  <svg class="icon" aria-hidden="true"><use id="muteIconUse" href="#i-volume"></use></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="now-playing">
+              <div class="now-playing-text">
+                <span class="now-label" id="nowLabel">PREVIEW</span>
+                <span class="now-title" id="nowTitle">—</span>
+                <span class="now-desc" id="nowDesc">Press play to watch your film.</span>
+              </div>
+              <span class="now-scene" id="nowScene">01 / 03</span>
+            </div>
+          </div>
+
+          <div class="export-bar">
+            <div class="export-copy">
+              <span class="export-kicker">Take it with you</span>
+              <span class="export-title">Download your film</span>
+              <span class="export-sub" id="exportSub">MP4 · 1280 × 720 · 30 fps · with soundtrack</span>
+            </div>
+            <div class="export-actions">
+              <button class="btn btn-export" id="exportBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                <span id="exportLabel">Export MP4</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="export-status" id="exportStatus" role="status" aria-live="polite" hidden></div>
+
+          <div class="tips-row">
+            <div class="tip">
+              <span class="tip-icon"><svg class="icon" aria-hidden="true"><use href="#i-film"></use></svg></span>
+              <div>
+                <strong>Real scenes, not stock</strong>
+                <span>Every frame is drawn live from your prompt and seed.</span>
+              </div>
+            </div>
+            <div class="tip">
+              <span class="tip-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+              <div>
+                <strong>Private by design</strong>
+                <span>Your prompt and renders never leave this device.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STORYBOARD -->
+        <aside class="panel story-panel" aria-labelledby="storyTitle">
+          <div class="panel-scroll">
+            <div class="story-head">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-num">04</span> Storyboard</p>
+                <h2 id="storyTitle">Your film</h2>
+              </div>
+              <span class="count-badge" id="shotCount">3 shots</span>
+            </div>
+
+            <div class="read-card">
+              <div class="read-top">
+                <span class="read-label">Prompt read</span>
+                <span class="read-seed">SEED <span id="readSeed">4127</span></span>
+              </div>
+              <div class="read-title"><span id="readTheme">Ocean</span><span class="read-dot">·</span><span id="readTime">Dusk</span></div>
+              <div class="read-mood" id="readMood">Brooding and cinematic</div>
+              <div class="tag-row" id="readTags"></div>
+              <p class="read-note" id="readNote" hidden></p>
+            </div>
+
+            <ol class="scene-list" id="sceneList"></ol>
+
+            <div class="engine-note">
+              <span class="engine-icon"><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg></span>
+              <div>
+                <strong>How it works</strong>
+                <p>Lucid uses a built-in generative engine. It turns prompt cues into animated scenes with light, weather and camera motion. It is not a neural video model.</p>
+                <button class="text-btn" id="aboutLink" type="button">
+                  Learn more
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <span>LUCID · Local video studio</span>
+        <span>Android · Windows · Works offline</span>
+      </footer>
+    </div>
+
+    <!-- Install dialog -->
+    <div class="modal-backdrop" id="installModal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+        <button class="modal-close" id="installClose" type="button" aria-label="Close install instructions">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+        <p class="eyebrow">Get the app</p>
+        <h2 id="installTitle">Install Lucid</h2>
+        <p class="modal-lede">Lucid installs from your browser. It opens in its own window, gets an app icon, and works offline.</p>
+        <div class="install-grid">
+          <div class="install-card">
+            <div class="install-card-head">
+              <span class="os-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+              <h3>Android</h3>
+            </div>
+            <ol>
+              <li>Open this page in <strong>Chrome</strong>.</li>
+              <li>Tap the <strong>⋮</strong> menu, then <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+              <li>Confirm. Lucid appears on your home screen and app drawer.</li>
+            </ol>
+          </div>
+          <div class="install-card">
+            <div class="install-card-head">
+              <span class="os-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></span>
+              <h3>Windows</h3>
+            </div>
+            <ol>
+              <li>Open this page in <strong>Edge</strong> or <strong>Chrome</strong>.</li>
+              <li>Click the <strong>install icon</strong> in the address bar, or open the menu and choose <strong>Install Lucid</strong>.</li>
+              <li>Confirm. Lucid opens as a desktop app and works offline.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="installNowBtn" type="button" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-install"></use></svg>
+            Install now
+          </button>
+          <button class="btn btn-ghost" id="installDoneBtn" type="button">Close</button>
+        </div>
+        <p class="modal-foot">No account. No API keys. After the first load, the app needs no internet connection.</p>
+      </div>
+    </div>
+
+    <!-- About dialog -->
+    <div class="modal-backdrop" id="aboutModal" hidden>
+      <div class="modal modal-about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <button class="modal-close" id="aboutClose" type="button" aria-label="Close about">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+        <p class="eyebrow">About Lucid</p>
+        <h2 id="aboutTitle">A small studio for big imagination.</h2>
+        <p class="modal-lede">Lucid is built for making something beautiful from a sentence, even when you have no internet, no account and no keys.</p>
+        <ul class="about-list">
+          <li>
+            <span class="about-ico"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></span>
+            <div><strong>Prompt cues become scenes.</strong><span>Lucid reads your words for places, time of day, weather, mood and light. Then it plans a short sequence of shots.</span></div>
+          </li>
+          <li>
+            <span class="about-ico"><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg></span>
+            <div><strong>Everything is drawn and encoded on this device.</strong><span>Scenes are painted live in the browser, the soundtrack is synthesised with Web Audio, and the video is encoded by your browser. No uploads, no servers, no API calls.</span></div>
+          </li>
+          <li>
+            <span class="about-ico"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+            <div><strong>Your work stays yours.</strong><span>Prompts, settings and renders never leave your device. Install Lucid to use it offline as an Android or Windows app.</span></div>
+          </li>
+        </ul>
+        <div class="about-callout">
+          <strong>Is it a neural video model?</strong> No. Lucid is an offline generative animation engine, not a model trained on video. It paints landscapes, cities, skies, water and abstract worlds from eight built-in scene families. It does not make photo-real footage or arbitrary characters. That is what lets it run entirely on your own device, with no API keys and no GPU.
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="aboutDoneBtn" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

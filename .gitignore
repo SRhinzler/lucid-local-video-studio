@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vite/
+public/icons/*.png
+*.zip
+*.log
+.DS_Store

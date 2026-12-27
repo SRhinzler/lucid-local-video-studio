@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "Lucid — Local video studio",
+  "short_name": "Lucid",
+  "description": "Turn a sentence into a short animated film with a built-in generative engine. No cloud, no API keys, no uploads. Works offline on Android and Windows.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#07070a",
+  "theme_color": "#07070a",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["video", "graphics", "entertainment"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
