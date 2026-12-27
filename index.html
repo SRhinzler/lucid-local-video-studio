@@ -144,20 +144,20 @@
             <div class="intro">
               <p class="eyebrow"><span class="eyebrow-num">01</span> Prompt</p>
               <h1 id="createTitle">Describe a world.<br /><em>Watch it move.</em></h1>
-              <p class="lede">A built-in generative engine turns your words into a short film. No cloud, no API keys, no waiting.</p>
+              <p class="lede">A built-in generative engine turns your words into a short film. Write a scene or a full script with shot lengths. No cloud, no API keys, no waiting.</p>
             </div>
 
             <div class="prompt-box">
               <label class="sr-only" for="promptInput">Describe your video</label>
               <textarea
                 id="promptInput"
-                maxlength="240"
-                rows="3"
+                maxlength="4000"
+                rows="4"
                 spellcheck="true"
-                placeholder="A lighthouse on a stormy sea at dusk..."
+                placeholder="A lighthouse on a stormy sea at dusk...&#10;Or write a script: 4. Facing parents 8 sec He hesitates, hides the marksheet, then shows his parents."
               ></textarea>
               <div class="prompt-tools">
-                <span class="char-count"><span id="charCount">0</span>/240</span>
+                <span class="char-count"><span id="charCount">0</span>/4000</span>
                 <button class="text-btn" id="surpriseBtn" type="button">
                   <svg class="icon" aria-hidden="true"><use href="#i-dice"></use></svg>
                   Surprise me
@@ -186,7 +186,7 @@
                 <output class="length-value" id="durationValue" for="durationInput">6 sec</output>
               </div>
               <input type="range" id="durationInput" min="3" max="12" step="1" value="6" aria-label="Video length in seconds" />
-              <div class="range-labels"><span>3s</span><span>6s</span><span>9s</span><span>12s</span></div>
+              <div class="range-labels" id="rangeLabels"><span>3s</span><span>6s</span><span>9s</span><span>12s</span></div>
             </div>
 
             <div class="field-row">
@@ -308,11 +308,11 @@
           <div class="export-status" id="exportStatus" role="status" aria-live="polite" hidden></div>
 
           <div class="tips-row">
-            <div class="tip">
+                          <div class="tip">
               <span class="tip-icon"><svg class="icon" aria-hidden="true"><use href="#i-film"></use></svg></span>
               <div>
-                <strong>Real scenes, not stock</strong>
-                <span>Every frame is drawn live from your prompt and seed.</span>
+                <strong>Scenes follow your words</strong>
+                <span>Landscapes, or a story with people and marksheets. Every frame is drawn live from your prompt and seed.</span>
               </div>
             </div>
             <div class="tip">
@@ -353,7 +353,7 @@
               <span class="engine-icon"><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg></span>
               <div>
                 <strong>How it works</strong>
-                <p>Lucid uses a built-in generative engine. It turns prompt cues into animated scenes with light, weather and camera motion. It is not a neural video model.</p>
+                <p>Lucid uses a built-in generative engine. It paints landscapes from prompt cues, and it reads written scripts as shots with people, props and exact shot lengths. It is not a neural video model.</p>
                 <button class="text-btn" id="aboutLink" type="button">
                   Learn more
                   <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
@@ -426,7 +426,7 @@
         <ul class="about-list">
           <li>
             <span class="about-ico"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></span>
-            <div><strong>Prompt cues become scenes.</strong><span>Lucid reads your words for places, time of day, weather, mood and light. Then it plans a short sequence of shots.</span></div>
+            <div><strong>Prompt cues become scenes.</strong><span>Lucid reads your words for places, time of day, weather, mood and light. Write a script with shot lengths, characters and actions, and Lucid turns each line into an illustrated story shot.</span></div>
           </li>
           <li>
             <span class="about-ico"><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg></span>
@@ -438,7 +438,7 @@
           </li>
         </ul>
         <div class="about-callout">
-          <strong>Is it a neural video model?</strong> No. Lucid is an offline generative animation engine, not a model trained on video. It paints landscapes, cities, skies, water and abstract worlds from eight built-in scene families. It does not make photo-real footage or arbitrary characters. That is what lets it run entirely on your own device, with no API keys and no GPU.
+          <strong>Is it a neural video model?</strong> No. Lucid is an offline generative animation engine, not a model trained on video. It paints landscapes, cities, skies, water and abstract worlds from eight built-in scene families. It also draws illustrated story shots with characters, a marksheet and captions. The faces are stylised drawings, not photo-real footage. That is what lets it run entirely on your own device, with no API keys and no GPU.
         </div>
         <div class="modal-actions">
           <button class="btn btn-ghost" id="aboutDoneBtn" type="button">Close</button>

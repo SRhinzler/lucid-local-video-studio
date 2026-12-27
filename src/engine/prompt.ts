@@ -1,5 +1,6 @@
 import { hashString } from './random';
 import { getPalette, toUnderwaterPalette } from './palettes';
+import { createStoryPlan, parseStoryScript } from './story';
 import {
   THEME_LABELS,
   TIME_LABELS,
@@ -34,6 +35,11 @@ export const SUGGESTIONS: { label: string; prompt: string }[] = [
   { label: 'Aurora over a forest', prompt: 'Aurora over a snowy pine forest at night with fireflies' },
   { label: 'Desert caravan sky', prompt: 'Golden dunes and pyramids under a starry desert night' },
   { label: 'Dream in silk', prompt: 'Abstract silk ribbons of light flowing through a dream' },
+  {
+    label: 'Marksheet story',
+    prompt:
+      'He searches the results and discovers he scored just 42%.\n4. Facing parents 8 sec He hesitates, hides the marksheet, then gathers courage to show his parents.\n5. Disappointment 10 sec His father looks disappointed, hands the marksheet to his mother, and both silently express their disappointment.\nVisual style: Photorealistic, cinematic Indian drama, 2014-era surroundings, natural lighting, authentic emotions, subtle background music.\nThe boy will wear ordinary everyday clothing. No religious stereotypes or exaggerated characterisation.\nuse a serious, emotionally grounded storytelling approach rather than melodrama.',
+  },
 ];
 
 export const SURPRISE_IDEAS: { prompt: string; style: VideoSettings['style'] }[] = [
@@ -570,6 +576,9 @@ function moodFor(beats: Beat[], mods: Set<string>): string {
 
 export function createPlan(settings: VideoSettings): VideoPlan {
   const prompt = settings.prompt.trim() || 'abstract dream';
+  // A written script (shots with lengths, family or classroom cues) gets its own plan.
+  const script = parseStoryScript(prompt);
+  if (script) return createStoryPlan(settings, script);
   const parsed = parsePrompt(prompt);
   const duration = Math.min(12, Math.max(3, Math.round(settings.duration)));
   const size = ASPECT_SIZES[settings.aspect];
@@ -609,6 +618,8 @@ export function createPlan(settings: VideoSettings): VideoPlan {
       seed: sceneSeed,
       mods: sceneMods,
       keyword: beat.keyword,
+      start: i * step,
+      end: (i + 1) * step,
     });
   }
 

@@ -6,6 +6,7 @@ import { drawForest, compileForest } from './draw/forest';
 import { drawMeadow, compileMeadow } from './draw/meadow';
 import { drawOcean, compileOcean } from './draw/ocean';
 import { drawPeaks, compilePeaks } from './draw/peaks';
+import { compileStory, drawStory } from './draw/story';
 import { rngFor } from './random';
 import type { CompiledScene, SceneSpec, ThemeKey, VideoPlan } from './types';
 
@@ -53,7 +54,9 @@ export function compilePlan(plan: VideoPlan): CompiledPlan {
   const scenes = plan.scenes.map((spec, index) => {
     const mods = new Set(spec.mods);
     const rng = rngFor(spec.seed, `scene-${index}-${spec.theme}`);
-    const data = COMPILERS[spec.theme](spec, W, H, R, mods, rng);
+    const data = spec.story
+      ? compileStory(spec, W, H, R, mods, rng)
+      : COMPILERS[spec.theme](spec, W, H, R, mods, rng);
     return {
       spec,
       index,
@@ -69,16 +72,33 @@ export function compilePlan(plan: VideoPlan): CompiledPlan {
   return { plan, scenes };
 }
 
-export function sceneFade(plan: VideoPlan): number {
-  const step = plan.duration / plan.scenes.length;
-  return Math.min(0.55, step * 0.24);
+export function sceneStart(plan: VideoPlan, index: number): number {
+  const scene = plan.scenes[index];
+  if (!scene) return 0;
+  return scene.start ?? (plan.duration * index) / plan.scenes.length;
+}
+
+export function sceneEnd(plan: VideoPlan, index: number): number {
+  const scene = plan.scenes[index];
+  if (!scene) return plan.duration;
+  return scene.end ?? (plan.duration * (index + 1)) / plan.scenes.length;
+}
+
+export function sceneDuration(plan: VideoPlan, index: number): number {
+  return Math.max(0.2, sceneEnd(plan, index) - sceneStart(plan, index));
+}
+
+export function sceneFade(plan: VideoPlan, index = 0): number {
+  let span = sceneDuration(plan, index);
+  if (index + 1 < plan.scenes.length) span = Math.min(span, sceneDuration(plan, index + 1));
+  if (index > 0) span = Math.min(span, sceneDuration(plan, index - 1));
+  return Math.min(0.55, span * 0.24);
 }
 
 export function sceneWindow(plan: VideoPlan, index: number): { start: number; end: number } {
-  const step = plan.duration / plan.scenes.length;
-  const f = sceneFade(plan);
-  const start = Math.max(0, index * step - f / 2);
-  const end = index === plan.scenes.length - 1 ? plan.duration : Math.min(plan.duration, (index + 1) * step + f / 2);
+  const f = sceneFade(plan, index);
+  const start = Math.max(0, sceneStart(plan, index) - f / 2);
+  const end = index === plan.scenes.length - 1 ? plan.duration : Math.min(plan.duration, sceneEnd(plan, index) + f / 2);
   return { start, end };
 }
 
@@ -110,7 +130,11 @@ export function drawCompiledScene(
   p: number,
 ): void {
   ctx.save();
-  camera(ctx, cs, localT, p);
-  DRAWERS[cs.spec.theme](ctx, cs, localT, p);
+  if (cs.spec.story) {
+    drawStory(ctx, cs, localT, p);
+  } else {
+    camera(ctx, cs, localT, p);
+    DRAWERS[cs.spec.theme](ctx, cs, localT, p);
+  }
   ctx.restore();
 }

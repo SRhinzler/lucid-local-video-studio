@@ -1,6 +1,9 @@
 import './styles.css';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { moodForPlan, startSoundtrack, type SoundtrackHandle } from './engine/audio';
-import { compilePlan, sceneWindow, type CompiledPlan } from './engine/compile';
+import { compilePlan, sceneEnd, sceneStart, sceneWindow, type CompiledPlan } from './engine/compile';
 import {
   bestVideoFormat,
   downloadBlob,
@@ -169,7 +172,7 @@ function loadSettings(): VideoSettings {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
     const data = JSON.parse(raw) as Partial<VideoSettings>;
-    const prompt = typeof data.prompt === 'string' && data.prompt.trim() ? data.prompt.trim().slice(0, 240) : DEFAULT_SETTINGS.prompt;
+    const prompt = typeof data.prompt === 'string' && data.prompt.trim() ? data.prompt.trim().slice(0, 4000) : DEFAULT_SETTINGS.prompt;
     const style = STYLES.includes(data.style as StyleKey) ? (data.style as StyleKey) : DEFAULT_SETTINGS.style;
     const aspect: AspectKey = data.aspect === '9:16' || data.aspect === '1:1' || data.aspect === '16:9' ? data.aspect : DEFAULT_SETTINGS.aspect;
     const duration = clamp(Math.round(Number(data.duration) || DEFAULT_SETTINGS.duration), 3, 12);
@@ -333,8 +336,11 @@ function setStageState(state: 'idle' | 'playing' | 'busy' | 'error', text: strin
 
 function activeSceneIndexAt(t: number): number {
   const n = plan.scenes.length;
-  const step = plan.duration / n;
-  return Math.min(n - 1, Math.max(0, Math.floor(clamp(t, 0, plan.duration - 0.0001) / step)));
+  const time = clamp(t, 0, plan.duration - 0.0001);
+  for (let i = n - 1; i >= 0; i--) {
+    if (time >= sceneStart(plan, i)) return i;
+  }
+  return 0;
 }
 
 function updatePlayUI(): void {
@@ -473,13 +479,11 @@ function renderStoryboard(): void {
   readTags.hidden = read.tags.length === 0;
   shotCount.textContent = `${plan.scenes.length} ${plan.scenes.length === 1 ? 'shot' : 'shots'}`;
 
-  const n = plan.scenes.length;
-  const step = plan.duration / n;
   sceneList.innerHTML = plan.scenes
     .map((scene: SceneSpec, i: number) => {
       const p = scene.palette;
-      const start = fmtSceneTime(i * step);
-      const end = fmtSceneTime((i + 1) * step);
+      const start = fmtSceneTime(sceneStart(plan, i));
+      const end = fmtSceneTime(sceneEnd(plan, i));
       const bg = `linear-gradient(160deg, ${p.skyTop} 0%, ${p.skyMid} 46%, ${p.skyBottom} 100%)`;
       return `
         <li class="scene-card" data-index="${i}" style="--delay:${i * 70}ms">
@@ -506,7 +510,12 @@ function renderStoryboard(): void {
 }
 
 function renderMarkers(): void {
-  sceneMarkers.innerHTML = plan.scenes.map((_, i) => `<span class="marker" data-i="${i}"><span class="marker-fill"></span></span>`).join('');
+  sceneMarkers.innerHTML = plan.scenes
+    .map((_, i) => {
+      const span = Math.max(0.2, sceneEnd(plan, i) - sceneStart(plan, i));
+      return `<span class="marker" data-i="${i}" style="flex:${span.toFixed(3)} 1 0"><span class="marker-fill"></span></span>`;
+    })
+    .join('');
   markerRefs = Array.from(sceneMarkers.querySelectorAll<HTMLElement>('.marker')).map((el) => ({
     el,
     fill: el.querySelector<HTMLElement>('.marker-fill') as HTMLElement,
@@ -570,8 +579,20 @@ function syncControls(): void {
     btn.setAttribute('aria-checked', String(btn.dataset.aspect === settings.aspect));
     btn.tabIndex = btn.dataset.aspect === settings.aspect ? 0 : -1;
   });
-  durationInput.value = String(settings.duration);
-  durationValue.textContent = `${settings.duration} sec`;
+  const scripted = plan?.scripted === true;
+  durationInput.disabled = scripted;
+  durationInput.title = scripted ? 'Shot lengths come from your script.' : '';
+  if (scripted) {
+    durationInput.max = String(Math.max(12, Math.ceil(plan.duration)));
+    durationInput.value = String(Math.min(Number(durationInput.max), Math.round(plan.duration)));
+    durationValue.textContent = `${Math.round(plan.duration)} sec · from script`;
+  } else {
+    durationInput.max = '12';
+    durationInput.value = String(settings.duration);
+    durationValue.textContent = `${settings.duration} sec`;
+  }
+  durationValue.classList.toggle('is-scripted', scripted);
+  updateRangeLabels(scripted);
   setRangeFill(durationInput);
   soundToggle.setAttribute('aria-checked', String(settings.soundOn));
   muteBtn.classList.toggle('is-active', !settings.soundOn);
@@ -582,10 +603,21 @@ function syncControls(): void {
   seedValue.textContent = String(settings.seed);
 }
 
+const PROMPT_LIMIT = 4000;
+
 function updateCharCount(): void {
   const len = promptInput.value.length;
   charCount.textContent = String(len);
-  charCount.parentElement?.classList.toggle('is-near', len > 200);
+  charCount.parentElement?.classList.toggle('is-near', len > PROMPT_LIMIT - 200);
+}
+
+function updateRangeLabels(scripted: boolean): void {
+  const labels = document.getElementById('rangeLabels');
+  if (!labels) return;
+  labels.classList.toggle('is-scripted', scripted);
+  labels.innerHTML = scripted
+    ? `<span>Shot lengths come from your script · ${plan.scenes.length} shots</span>`
+    : `<span>3s</span><span>6s</span><span>9s</span><span>12s</span>`;
 }
 
 /* ---------- Status / export UI ---------- */
@@ -709,6 +741,16 @@ function handleSurprise(): void {
   void handleGenerate();
 }
 
+async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
 function handleExport(): void {
   if (exporting || generating) return;
   if (!videoFormatSupported()) {
@@ -730,6 +772,8 @@ function handleExport(): void {
   void (async () => {
     let savedName = '';
     let savedBytes = 0;
+    let nativeUri = '';
+    const native = Capacitor.isNativePlatform();
     let failure: string | null = null;
     try {
       const result = await exportVideo({
@@ -739,7 +783,14 @@ function handleExport(): void {
       });
       savedName = `lucid-${slugify(plan.title)}-${plan.seed}.${result.extension}`;
       savedBytes = result.bytes;
-      downloadBlob(result.blob, savedName);
+      if (native) {
+        // The Android WebView cannot save blob links. Write into Documents and offer Share.
+        const data = await blobToBase64(result.blob);
+        await Filesystem.writeFile({ path: savedName, data, directory: Directory.Documents, recursive: true });
+        nativeUri = (await Filesystem.getUri({ path: savedName, directory: Directory.Documents })).uri;
+      } else {
+        downloadBlob(result.blob, savedName);
+      }
     } catch (error) {
       console.error(error);
       failure = error instanceof Error ? error.message : String(error);
@@ -758,10 +809,22 @@ function handleExport(): void {
         );
       } else {
         setStageState('idle', 'Saved');
-        showStatus(
-          'success',
-          `Saved ${savedName} · ${formatBytes(savedBytes)}${settings.soundOn ? ' · with soundtrack' : ' · no audio'}. Check your Downloads folder.`,
-        );
+        if (native) {
+          showStatus(
+            'success',
+            `Saved to Documents/${savedName} · ${formatBytes(savedBytes)}. Use Share to send it to Gallery or another app.`,
+          );
+          try {
+            await Share.share({ title: savedName, dialogTitle: 'Share your film', url: nativeUri });
+          } catch {
+            /* the user closed the share sheet, the file is already saved */
+          }
+        } else {
+          showStatus(
+            'success',
+            `Saved ${savedName} · ${formatBytes(savedBytes)}${settings.soundOn ? ' · with soundtrack' : ' · no audio'}. Check your Downloads folder.`,
+          );
+        }
       }
     }
   })();
@@ -770,8 +833,8 @@ function handleExport(): void {
 function jumpToScene(index: number): void {
   if (exporting || generating) return;
   pausePlayback();
-  const step = plan.duration / plan.scenes.length;
-  currentTime = clamp((index + 0.5) * step, 0, plan.duration - 0.02);
+  const mid = (sceneStart(plan, index) + sceneEnd(plan, index)) / 2;
+  currentTime = clamp(mid, 0, Math.max(0, plan.duration - 0.02));
   hasPlayed = true;
   renderAt(currentTime);
   updateTransportUI(true);
@@ -873,6 +936,8 @@ function updateOfflineChip(): void {
 
 function registerServiceWorker(): void {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
+  // The desktop app and APK load from local files; there is no server to serve a worker.
+  if (window.location.protocol === 'file:' || window.location.protocol === 'capacitor:') return;
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./sw.js')
@@ -951,7 +1016,7 @@ function bindEvents(): void {
     setRangeFill(durationInput);
   });
   durationInput.addEventListener('change', () => {
-    if (generating || exporting) return;
+    if (generating || exporting || plan.scripted) return;
     settings.duration = clamp(Math.round(Number(durationInput.value) || 6), 3, 12);
     saveSettings();
     syncControls();

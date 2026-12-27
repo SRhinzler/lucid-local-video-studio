@@ -94,6 +94,38 @@ export interface VideoSettings {
   soundOn: boolean;
 }
 
+export type StoryCharacterId = 'boy' | 'girl' | 'father' | 'mother' | 'teacher' | 'student';
+
+export type StoryAction =
+  | 'search'
+  | 'discover'
+  | 'hesitate'
+  | 'hide'
+  | 'courage'
+  | 'show'
+  | 'handover'
+  | 'disappointed'
+  | 'silent'
+  | 'cry'
+  | 'smile'
+  | 'talk'
+  | 'walk';
+
+export type StoryPlace = 'home' | 'school' | 'classroom' | 'street';
+
+export interface StorySpec {
+  /** Short shot title. */
+  title: string;
+  /** The script line for this shot, shown as a caption. */
+  line: string;
+  place: StoryPlace;
+  characters: StoryCharacterId[];
+  actions: StoryAction[];
+  score?: string;
+  time: TimeKey;
+  era?: string;
+}
+
 export interface SceneSpec {
   id: number;
   style: StyleKey;
@@ -106,6 +138,11 @@ export interface SceneSpec {
   seed: number;
   mods: string[];
   keyword: string;
+  /** Present when the shot comes from a written story script. */
+  story?: StorySpec;
+  /** Start and end time of this shot in the film, in seconds. */
+  start?: number;
+  end?: number;
 }
 
 export interface PromptRead {
@@ -125,6 +162,8 @@ export interface VideoPlan extends VideoSettings {
   scenes: SceneSpec[];
   read: PromptRead;
   posterTime: number;
+  /** True when shot lengths come from a written story script. */
+  scripted?: boolean;
 }
 
 export interface CompiledScene {

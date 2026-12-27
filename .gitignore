@@ -2,6 +2,16 @@ node_modules/
 dist/
 .vite/
 public/icons/*.png
+build-resources/
+release/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/capacitor-cordova-android-plugins/build/
 *.zip
 *.log
 .DS_Store
+
+shots/

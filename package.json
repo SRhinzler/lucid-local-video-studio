@@ -1,16 +1,69 @@
 {
   "name": "lucid-local-video-studio",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "description": "Lucid — a local video studio that turns prompts and short scripts into animated films. No cloud and no API keys.",
+  "author": "SRhinzler",
+  "license": "MIT",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "node scripts/make-icons.mjs && tsc --noEmit && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "electron:start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win nsis --x64",
+    "cap:sync": "npm run build && cap sync android",
+    "dist:apk": "npm run cap:sync && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "png-to-ico": "3.0.2",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "vite": "^7.2.4"
+  },
+  "build": {
+    "appId": "com.lucid.videostudio",
+    "productName": "Lucid",
+    "artifactName": "Lucid-Setup-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build-resources"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build-resources/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lucid",
+      "uninstallDisplayName": "Lucid"
+    }
   }
 }

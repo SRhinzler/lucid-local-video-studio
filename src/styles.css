@@ -2578,3 +2578,22 @@ input[type="range"]::-moz-range-thumb {
     display: none;
   }
 }
+
+/* Script mode: shot lengths come from the prompt. */
+.range-labels.is-scripted {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.range-labels.is-scripted span {
+  letter-spacing: 0.01em;
+}
+
+.length-value.is-scripted {
+  color: var(--accent, #ffc26b);
+}
+
+#durationInput:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -1,5 +1,6 @@
 import { clamp, easeInOut, mulberry32, smoothstep } from './random';
-import { drawCompiledScene, sceneWindow, type CompiledPlan } from './compile';
+import { drawCompiledScene, sceneDuration, sceneEnd, sceneStart, sceneWindow, type CompiledPlan } from './compile';
+import { wrapLines } from './draw/story';
 import { rgba } from './color';
 import { TAU, drawGlow } from './draw/helpers';
 import type { VideoPlan } from './types';
@@ -40,10 +41,9 @@ function getBuffer(W: number, H: number): { canvas: HTMLCanvasElement; ctx: Canv
 
 function activeScenes(plan: VideoPlan, t: number): { index: number; alpha: number }[] {
   const n = plan.scenes.length;
-  const step = plan.duration / n;
-  const f = Math.min(0.55, step * 0.24);
   for (let i = 1; i < n; i++) {
-    const b = i * step;
+    const b = sceneStart(plan, i);
+    const f = Math.min(0.55, Math.min(sceneDuration(plan, i - 1), sceneDuration(plan, i)) * 0.24);
     if (t >= b - f / 2 && t <= b + f / 2) {
       const alpha = easeInOut(clamp((t - (b - f / 2)) / f, 0, 1));
       return [
@@ -52,8 +52,13 @@ function activeScenes(plan: VideoPlan, t: number): { index: number; alpha: numbe
       ];
     }
   }
-  let idx = Math.min(n - 1, Math.floor(t / step));
-  if (idx < 0) idx = 0;
+  let idx = 0;
+  for (let i = n - 1; i >= 0; i--) {
+    if (t >= sceneStart(plan, i)) {
+      idx = i;
+      break;
+    }
+  }
   return [{ index: idx, alpha: 1 }];
 }
 
@@ -121,11 +126,41 @@ function drawTitle(ctx: CanvasRenderingContext2D, compiled: CompiledPlan, t: num
   if (duration < 2.6 || plan.read.fallback) {
     // Abstract fallback shots still get a title; keep it short.
   }
+  const text = plan.title.toUpperCase();
+
+  // Scripted films get a compact title at the top so it never covers a face.
+  if (plan.scripted) {
+    const end = Math.min(2.2, Math.max(1.2, duration * 0.22));
+    const a = smoothstep(0.15, 0.6, t) * (1 - smoothstep(end - 0.45, end, t));
+    if (a <= 0.002) return;
+    const size = R * (portrait ? 0.036 : 0.044);
+    const ty = H * (portrait ? 0.058 : 0.15);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.globalAlpha = a;
+    const family = '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif';
+    const font = `600 ${size}px ${family}`;
+    ctx.font = font;
+    const canvasAny = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+    canvasAny.letterSpacing = `${(size * 0.16).toFixed(2)}px`;
+    const tw = ctx.measureText(text).width + size * 1.8;
+    ctx.fillStyle = 'rgba(9,9,12,0.42)';
+    ctx.beginPath();
+    ctx.roundRect(W / 2 - tw / 2, ty - size * 1.05, tw, size * 2.1, size * 0.6);
+    ctx.fill();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = R * 0.02;
+    ctx.fillStyle = '#fff8ec';
+    ctx.fillText(text, W / 2, ty + size * 0.04);
+    ctx.restore();
+    canvasAny.letterSpacing = '0px';
+    return;
+  }
+
   const titleEnd = Math.min(2.6, Math.max(1.5, duration * 0.36));
   const a = smoothstep(0.32, 0.92, t) * (1 - smoothstep(titleEnd - 0.55, titleEnd, t));
   if (a <= 0.002) return;
-
-  const text = plan.title.toUpperCase();
   const maxW = W * (portrait ? 0.82 : 0.76);
   const baseSize = R * (portrait ? 0.066 : 0.076);
   let fontSize = baseSize;
@@ -261,6 +296,75 @@ function drawVignette(ctx: CanvasRenderingContext2D, plan: VideoPlan): void {
   ctx.fillRect(0, 0, W, H);
 }
 
+function drawStoryCaptions(ctx: CanvasRenderingContext2D, compiled: CompiledPlan, t: number): void {
+  const plan = compiled.plan;
+  if (!plan.scripted) return;
+  const { width: W, height: H } = plan;
+  const R = Math.min(W, H);
+  const n = plan.scenes.length;
+  let idx = 0;
+  for (let i = n - 1; i >= 0; i--) {
+    if (t >= sceneStart(plan, i)) {
+      idx = i;
+      break;
+    }
+  }
+  const scene = plan.scenes[idx];
+  if (!scene.story) return;
+  const start = sceneStart(plan, idx);
+  const end = sceneEnd(plan, idx);
+  const fade = 0.3;
+  const alpha =
+    smoothstep(start, start + fade, t) * (1 - smoothstep(Math.max(start + fade, end - fade), Math.max(start + fade + 0.01, end - 0.02), t));
+  if (alpha <= 0.01) return;
+
+  const portrait = H > W;
+  const fontSize = Math.max(15, R * (portrait ? 0.038 : 0.031));
+  const labelSize = Math.max(10, R * 0.0165);
+  const maxW = W * (portrait ? 0.84 : 0.76);
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `600 ${fontSize}px "Segoe UI", system-ui, -apple-system, Roboto, sans-serif`;
+  const lines = wrapLines(ctx, scene.description, maxW, 4);
+  const lineH = fontSize * 1.34;
+  const labelH = labelSize * 2.5;
+  const padX = fontSize * 1.05;
+  const padY = fontSize * 0.8;
+  const textBlockH = lines.length * lineH;
+  const boxH = textBlockH + labelH + padY * 2;
+  const bar = plan.style === 'cinematic' || plan.style === 'noir' ? Math.round(R * 0.052) : 0;
+  const bottom = H - bar - Math.max(R * 0.035, paddingBottom(H, R));
+  const boxW = Math.min(W * 0.92, maxW + padX * 2);
+  const boxX = (W - boxW) / 2;
+  const boxY = bottom - boxH;
+
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(9,9,12,0.58)';
+  ctx.beginPath();
+  ctx.roundRect(boxX, boxY, boxW, boxH, R * 0.022);
+  ctx.fill();
+
+  const seconds = Math.round(end - start);
+  const label = `SHOT ${String(idx + 1).padStart(2, '0')}  ·  ${seconds} SEC`;
+  ctx.font = `700 ${labelSize}px "Segoe UI", system-ui, sans-serif`;
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${(labelSize * 0.22).toFixed(2)}px`;
+  ctx.fillStyle = 'rgba(255,194,107,0.95)';
+  ctx.fillText(label, W / 2, boxY + padY + labelSize * 0.6);
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px';
+
+  ctx.font = `600 ${fontSize}px "Segoe UI", system-ui, -apple-system, Roboto, sans-serif`;
+  ctx.fillStyle = '#fff8ec';
+  lines.forEach((line, i) => {
+    ctx.fillText(line, W / 2, boxY + padY + labelH + i * lineH + lineH / 2 - fontSize * 0.08, maxW);
+  });
+  ctx.restore();
+}
+
+function paddingBottom(H: number, R: number): number {
+  return H > R ? R * 0.06 : 0;
+}
+
 function drawEndFades(ctx: CanvasRenderingContext2D, plan: VideoPlan, t: number): void {
   const { width: W, height: H } = plan;
   const fadeIn = 1 - smoothstep(0, 0.36, t);
@@ -318,6 +422,7 @@ export function drawToContext(ctx: CanvasRenderingContext2D, compiled: CompiledP
   drawTitle(ctx, compiled, t);
   drawTexture(ctx, plan, t);
   drawVignette(ctx, plan);
+  drawStoryCaptions(ctx, compiled, t);
   drawEndFades(ctx, plan, t);
   ctx.restore();
 }

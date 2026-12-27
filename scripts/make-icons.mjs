@@ -1,9 +1,14 @@
 import sharp from 'sharp';
+import pngToIco from 'png-to-ico';
 import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'public', 'icons');
+const resources = path.join(root, 'build-resources');
+fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(resources, { recursive: true });
 
 const defs = `
   <defs>
@@ -56,4 +61,13 @@ await render(anySvg, 512, 'icon-512.png');
 await render(anySvg, 192, 'icon-192.png');
 await render(anySvg, 180, 'apple-touch-icon.png');
 await render(maskSvg, 512, 'icon-maskable-512.png');
-console.log('icons written to', out);
+
+// Desktop installer icons (Windows .ico with several sizes, plus a PNG).
+const icoBuffers = [];
+for (const size of [16, 24, 32, 48, 64, 128, 256]) {
+  icoBuffers.push(await sharp(Buffer.from(anySvg)).resize(size, size).png().toBuffer());
+}
+const ico = await pngToIco(icoBuffers);
+fs.writeFileSync(path.join(resources, 'icon.ico'), ico);
+fs.copyFileSync(path.join(out, 'icon-512.png'), path.join(resources, 'icon.png'));
+console.log('icons written to', out, 'and', resources);

@@ -1,57 +1,78 @@
 # Install Lucid
 
-Lucid is a Progressive Web App (PWA). It runs on Android and Windows in a modern browser. It installs from the browser and works offline. You do not need an app store, an API key, or an account.
+Lucid runs on Android, Windows, and in a modern browser. It does not need an account, an API key, or an internet connection after install.
 
-## Android (Chrome)
+Open the release page: **https://github.com/SRhinzler/lucid-local-video-studio/releases/tag/v1.1.0**
 
-1. Open **https://srhinzler.github.io/lucid-local-video-studio/** in Chrome.
-2. Tap the **⋮** menu in the top right.
-3. Tap **Add to Home screen** or **Install app**.
-4. Confirm.
-5. Lucid now has an icon on your home screen and opens in its own window.
-6. Use it once while online so it can save the app for offline use. After that, it works without a network.
+## Android (APK)
 
-If you do not see the install option, open the site in Chrome and wait a few seconds. Look for the install icon in the address bar or the "Install app" button in the page header.
+1. On your phone, open the release page and download **Lucid-Android-v1.1.0.apk**.
+2. Open the file from your Downloads or Files app.
+3. Android asks for permission to install apps from this app. Allow it, then tap **Install**.
+4. If Play Protect shows a warning, tap **Install anyway**. The APK is signed with a test key, not a store key.
+5. Open Lucid from your home screen or app list.
 
-## Windows (Edge or Chrome)
+The APK does not ask for the Internet permission. It works fully offline.
 
-1. Open **https://srhinzler.github.io/lucid-local-video-studio/** in Edge or Chrome.
-2. Click the install icon in the address bar. It looks like a small screen with a down arrow.
-   Or open the browser menu and choose **Install Lucid** (Chrome) or **Install this site as an app** (Edge).
-3. Confirm. Lucid opens in its own window.
-4. Use it once while online. After that, it works offline.
+When you export a film, Lucid saves it in the **Documents** folder as `lucid-<title>-<seed>.mp4` (or `.webm`). A share sheet opens so you can send it to Gallery, Drive, or another app. The export screen also shows the saved file name.
 
-You can also click **Install app** in the top right of the Lucid page for the same result.
+To update: uninstall the old Lucid first, then install the new APK.
 
-## Offline install file (ZIP)
+## Windows (EXE)
 
-The release page has a ZIP file with the built app:
+1. Download **Lucid-Setup-1.1.0-x64.exe** from the release page.
+2. Run the file.
+3. Windows SmartScreen may say "Windows protected your PC" because the file has no paid code-signature certificate. Click **More info**, then **Run anyway**.
+4. Choose the folder and finish the install. Lucid adds a desktop shortcut and a Start menu entry.
+5. Open Lucid.
 
-**Lucid-Offline-App-v1.0.0.zip**
+When you export a film, Lucid saves it in your **Downloads** folder as `lucid-<title>-<seed>.mp4` (or `.webm`).
 
-1. Download the ZIP from the Releases page.
-2. Unzip it. You get `index.html`, `sw.js`, `manifest.webmanifest`, `assets/`, and `icons/`.
-3. Host the folder on any static web server with HTTPS, or on a local web server.
-4. Open the hosted address in Chrome or Edge and install it as above.
+The app needs no network. Everything is inside the installed folder.
 
-Some local options:
+## Web app (PWA)
 
-- `npx serve .` or `python3 -m http.server 8080` inside the unzipped folder.
-- Then open `http://localhost:8080` in Chrome or Edge.
+1. Open **https://srhinzler.github.io/lucid-local-video-studio/** in Chrome or Edge.
+2. On Android: tap **⋮**, then **Add to Home screen** or **Install app**.
+   On Windows: click the install icon in the address bar, or open the menu and choose **Install Lucid**.
+3. Confirm. Lucid gets an icon and opens in its own window.
+4. Use it once while online. After that, it works offline. The page header shows **Offline ready** when the app is saved.
 
-Do not open `index.html` directly from your disk. The `file://` address does not let the app use modules or the service worker, so it will not work offline.
+Exports go to your browser Downloads folder.
 
-## Offline use
+## Offline ZIP (self-host)
 
-After the first online load, Lucid saves itself on the device. The page header shows **Offline ready** when this is done. You can then turn off Wi-Fi and mobile data. Prompts, rendering, audio, and export stay on the device.
+The release also has **Lucid-Offline-App-1.1.0.zip** with the built web app.
+
+1. Unzip it.
+2. Serve the folder with any static web server, or put it on a static web host.
+3. Open the address in Chrome or Edge, then install it as above.
+
+Do not open `index.html` directly from disk. Browsers block service workers and modules on `file://` addresses. Use the EXE if you want to run from disk on Windows.
+
+## How to write a prompt
+
+- **Landscape prompt**: `A lighthouse on a stormy sea at dusk, cinematic`
+- **Story script**: one line per shot. Add a title and a length when you want exact timing:
+
+```text
+He searches the results and discovers he scored just 42%.
+4. Facing parents 8 sec He hesitates, hides the marksheet, then gathers courage to show his parents.
+5. Disappointment 10 sec His father looks disappointed, hands the marksheet to his mother, and both silently express their disappointment.
+Visual style: Photorealistic, cinematic Indian drama, 2014-era surroundings, natural lighting, authentic emotions, subtle background music.
+```
+
+Lucid reads the shot lengths (5, 8, and 10 seconds here). It ignores style notes as shots and uses them as look and mood hints. The prompt box accepts up to 4000 characters.
 
 ## Export notes
 
-- Export records the film in real time. A 6 second film takes about 6 seconds to export.
+- Export records the film in real time. A 23 second film takes about 23 seconds.
+- Keep the app in front while it exports.
 - MP4 is tried first. WebM is the fallback.
-- Keep the tab open and in front while it exports.
-- The file goes to your browser Downloads folder.
+- On Android, allow the share sheet to finish or close it; the file is already saved in Documents.
 
-## No APK or EXE
+## Limits
 
-There is no Android APK or Windows EXE in this repository. GitHub Pages serves the installable app, and the browser installs it as a PWA. This keeps the app self-contained and free of app-store packaging.
+- Lucid is a procedural generator, not a neural video model. It does not make photo-real video.
+- Story characters are illustrations. They act, but they do not speak. The script line shows as a caption.
+- The EXE is unsigned. The APK uses a debug key. Both install by sideload only.

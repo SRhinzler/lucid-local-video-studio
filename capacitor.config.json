@@ -1,0 +1,11 @@
+{
+  "appId": "com.lucid.videostudio",
+  "appName": "Lucid",
+  "webDir": "dist",
+  "backgroundColor": "#07070a",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
